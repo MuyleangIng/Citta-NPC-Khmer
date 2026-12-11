@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Figure 1. How Citta-NPC-Khmer learns, and how it runs inside your Khmer game</title>
+<style>
+  @page { margin: 0; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 22px 26px 16px 26px;
+    width: 1600px;
+    height: 820px;
+    background: #ffffff;
+    color: #1e293b;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Text", "Noto Sans Khmer", "Khmer Sangam MN", sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .header h1 {
+    margin: 0;
+    font-size: 25px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+  }
+  .header p {
+    margin: 4px 0 0 0;
+    font-size: 13.5px;
+    font-style: italic;
+    color: #475569;
+  }
+
+  /* 3-Panel Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: 1.08fr 1fr 0.98fr;
+    gap: 16px;
+    flex: 1;
+    min-height: 0;
+  }
+  .panel {
+    border-radius: 14px;
+    padding: 15px 16px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .panel.blue {
+    background: #f0f6ff;
+    border: 1.5px solid #93c5fd;
+  }
+  .panel.purple {
+    background: #f6f3ff;
+    border: 1.5px solid #c4b5fd;
+  }
+  .panel.green {
+    background: #f0fdf4;
+    border: 1.5px solid #86efac;
+  }
+
+  .panel-head {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .panel-head h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+  }
+  .panel.blue .panel-head h2 { color: #1d4ed8; }
+  .panel.purple .panel-head h2 { color: #6d28d9; }
+  .panel.green .panel-head h2 { color: #15803d; }
+
+  .panel-head p {
+    margin: 2px 0 0 0;
+    font-size: 11.5px;
+    font-style: italic;
+    color: #64748b;
+  }
+
+  /* Stacked Bar */
+  .bar-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 5px;
+  }
+  .stacked-bar {
+    display: flex;
+    height: 24px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+    font-size: 10px;
+    font-weight: 700;
+    color: #1e293b;
+  }
+  .seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .bar-legend {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px 8px;
+    margin-top: 6px;
+    font-size: 10.5px;
+    color: #334155;
+  }
+  .bar-legend span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  /* Boxes & Arrows */
+  .box {
+    background: #ffffff;
+    border: 1.2px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 9px 12px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .box.khmer-big {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+    padding: 10px 12px;
+    font-family: "Noto Sans Khmer", "Khmer Sangam MN", sans-serif;
+  }
+  .box.blue-fill {
+    background: #bfdbfe;
+    border-color: #60a5fa;
+    color: #1e3a8a;
+  }
+  .box.purple-fill {
+    background: #ddd6fe;
+    border-color: #a78bfa;
+    color: #4c1d95;
+  }
+  .box.green-fill {
+    background: #bbf7d0;
+    border-color: #4ade80;
+    color: #14532d;
+  }
+  .box.gray-fill {
+    background: #e2e8f0;
+    border-color: #94a3b8;
+    font-family: ui-monospace, "SF Mono", "Noto Sans Khmer", monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+  .box.dashed {
+    border-style: dashed;
+    border-color: #94a3b8;
+    background: #ffffff;
+  }
+  .box-title {
+    font-weight: 700;
+    font-size: 12.5px;
+  }
+  .box-sub {
+    font-size: 11px;
+    font-style: italic;
+    color: #475569;
+    margin-top: 2px;
+  }
+  .box.blue-fill .box-sub { color: #1e40af; }
+  .box.purple-fill .box-sub { color: #5b21b6; }
+  .box.green-fill .box-sub { color: #166534; }
+
+  .arrow {
+    text-align: center;
+    font-size: 13px;
+    line-height: 1;
+    color: #64748b;
+    margin: 3px 0;
+    user-select: none;
+  }
+
+  /* Mini Table (Panel A bottom) */
+  .styles-card {
+    background: #ffffff;
+    border: 1.2px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 9px 11px;
+  }
+  .styles-card h3 {
+    margin: 0 0 6px 0;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  .style-row {
+    display: grid;
+    grid-template-columns: 78px 86px 1fr;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    margin-bottom: 4px;
+  }
+  .style-row:last-child { margin-bottom: 0; }
+  .style-name { font-weight: 700; color: #334155; }
+  .style-tag {
+    font-family: ui-monospace, monospace;
+    font-size: 10px;
+    color: #1d4ed8;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 4px;
+    padding: 1px 5px;
+    text-align: center;
+  }
+  .style-ex {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-size: 11px;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Output highlight (Panel B) */
+  .output-card {
+    background: #ffffff;
+    border: 1.2px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 9px 11px;
+    text-align: center;
+  }
+  .pill-row {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    border: 1.5px solid #22c55e;
+    background: #dcfce7;
+    color: #14532d;
+  }
+  .pill.emo {
+    border-color: #a855f7;
+    background: #f3e8ff;
+    color: #581c87;
+  }
+  .khmer-out {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 6px 8px;
+  }
+
+  /* 2x2 Platform Grid (Panel C) */
+  .plat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .plat-card {
+    background: #ffffff;
+    border: 1.2px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 9px 10px;
+    text-align: left;
+  }
+  .plat-card h4 {
+    margin: 0 0 3px 0;
+    font-size: 12px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  .plat-card p {
+    margin: 0;
+    font-size: 10.5px;
+    font-style: italic;
+    color: #475569;
+    line-height: 1.35;
+  }
+
+  .footnote {
+    text-align: center;
+    font-size: 10.5px;
+    font-style: italic;
+    color: #64748b;
+    margin-top: 4px;
+  }
+
+  /* Bottom Legend */
+  .footer {
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    color: #475569;
+  }
+  .legend-items {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .swatch {
+    width: 13px;
+    height: 11px;
+    border-radius: 3px;
+    display: inline-block;
+    border: 1px solid #94a3b8;
+  }
+  .sig {
+    font-weight: 700;
+    color: #0f172a;
+    font-size: 12.5px;
+  }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>Figure 1. How Citta-NPC-Khmer learns, and how it runs inside your Khmer game</h1>
+    <p>training turns are built from Cambodian RPG personas, live game states, and spoken Khmer — on the device the NPC runs offline, inside any indie game</p>
+  </div>
+
+  <div class="grid">
+    <!-- PANEL A -->
+    <section class="panel blue">
+      <div>
+        <div class="panel-head">
+          <h2>(a) Making 1,200 RPG training turns</h2>
+          <p>start from game state + Khmer player speech → strict JSON action &amp; reply</p>
+        </div>
+
+        <div class="bar-label">11 RPG game actions across 10 Khmer archetypes</div>
+        <div class="stacked-bar">
+          <div class="seg" style="width:19%;background:#93c5fd;">quest 19%</div>
+          <div class="seg" style="width:16%;background:#bfdbfe;">chat 16%</div>
+          <div class="seg" style="width:13%;background:#c4b5fd;">bye 13%</div>
+          <div class="seg" style="width:11%;background:#a7f3d0;">clue 11%</div>
+          <div class="seg" style="width:11%;background:#fde68a;">done 11%</div>
+          <div class="seg" style="width:9%;background:#fbcfe8;">item</div>
+          <div class="seg" style="width:8%;background:#fed7aa;">shop</div>
+          <div class="seg" style="width:13%;background:#fecaca;">combat/heal</div>
+        </div>
+        <div class="bar-legend">
+          <span><i class="dot" style="background:#93c5fd;"></i>offer_quest 19%</span>
+          <span><i class="dot" style="background:#bfdbfe;"></i>none (chat) 16%</span>
+          <span><i class="dot" style="background:#c4b5fd;"></i>end_dialogue 13%</span>
+          <span><i class="dot" style="background:#a7f3d0;"></i>give_clue 11%</span>
+          <span><i class="dot" style="background:#fde68a;"></i>complete_quest 11%</span>
+          <span><i class="dot" style="background:#fbcfe8;"></i>give_item 9%</span>
+          <span><i class="dot" style="background:#fed7aa;"></i>open_shop 8%</span>
+          <span><i class="dot" style="background:#fecaca;"></i>attack / flee 12%</span>
+          <span><i class="dot" style="background:#bbf7d0;"></i>heal / follow 12%</span>
+        </div>
+
+        <div class="arrow">↓</div>
+        <div class="box khmer-big">តា មានបេសកកម្មអីឱ្យខ្ញុំធ្វើអត់?</div>
+
+        <div class="arrow">↓</div>
+        <div class="box blue-fill">
+          <div class="box-title">NPC context builder: persona → register → live game state</div>
+          <div class="box-sub">speech register (casual / polite / royal) · HP · quest_status · items · clues</div>
+        </div>
+
+        <div class="arrow">↓</div>
+        <div class="box">
+          <div class="box-title">+ 10 Cambodian RPG archetypes · ASR noise &amp; code-mixing</div>
+          <div class="box-sub">តាសុខ · នាងម៉ាលី · ព្រះគ្រូ · មេទ័ព · នាគរាជ · យក្ស · ដារ៉ា · គ្រូពេទ្យ · ជាងដែក · តាគង់</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="styles-card">
+          <h3>One NPC brain across 6 game modes</h3>
+          <div class="style-row">
+            <span class="style-name">auto quest</span>
+            <span class="style-tag">offer_quest</span>
+            <span class="style-ex">មាន quest អីឱ្យខ្ញុំធ្វើអត់តា?</span>
+          </div>
+          <div class="style-row">
+            <span class="style-name">shopkeeper</span>
+            <span class="style-tag">open_shop</span>
+            <span class="style-ex">សុំទិញ potion មួយបងស្រី</span>
+          </div>
+          <div class="style-row">
+            <span class="style-name">healer</span>
+            <span class="style-tag">heal_player</span>
+            <span class="style-ex">ជួយ heal ខ្ញុំផង ឈាមជិតអស់ហើយ</span>
+          </div>
+          <div class="style-row">
+            <span class="style-name">boss fight</span>
+            <span class="style-tag">attack / flee</span>
+            <span class="style-ex">ត្រៀមខ្លួនប្រយុទ្ធទៅ! / ភ្លើងពិសិដ្ឋ!</span>
+          </div>
+          <div class="style-row">
+            <span class="style-name">lore riddle</span>
+            <span class="style-tag">give_clue</span>
+            <span class="style-ex">តើទ្វារសម្ងាត់នៅត្រង់ណាព្រះគ្រូ?</span>
+          </div>
+          <div class="style-row">
+            <span class="style-name">companion</span>
+            <span class="style-tag">follow_player</span>
+            <span class="style-ex">ដារ៉ា មកតាមខ្ញុំ យើងទៅរកទូក!</span>
+          </div>
+        </div>
+        <div class="footnote">100% Pydantic-validated JSON · spoken ASR variations &amp; missing spaces added on purpose</div>
+      </div>
+    </section>
+
+    <!-- PANEL B -->
+    <section class="panel purple">
+      <div>
+        <div class="panel-head">
+          <h2>(b) While you play</h2>
+          <p>one local pass drives Khmer voice, facial emotion, and game logic</p>
+        </div>
+
+        <div class="box gray-fill">"តា មាន quest អីឱ្យខ្ញុំធ្វើអត់?"</div>
+
+        <div class="arrow">↓</div>
+        <div class="box">
+          <div class="box-title">inject live NPC &amp; player state</div>
+          <div class="box-sub">NPC=តា សុខ (polite) · HP=85 · quest=ancient_sword_01:available</div>
+        </div>
+
+        <div class="arrow">↓</div>
+        <div class="box purple-fill">
+          <div class="box-title">Citta-NPC-Khmer (Qwen2.5-1.5B + LoRA)</div>
+          <div class="box-sub">val_loss 0.012 · 100.0% valid JSON · 92.5% emotion · 87.5% action</div>
+        </div>
+
+        <div class="arrow">↓</div>
+        <div class="box">
+          <div class="box-title">JSON parser &amp; game engine dispatcher</div>
+          <div class="box-sub">reply + emotion → Katha-Lite-TTS / portrait · action + target → game script</div>
+        </div>
+
+        <div class="arrow">↓</div>
+        <div class="output-card">
+          <div class="pill-row">
+            <span class="pill">action: offer_quest → ancient_sword_01</span>
+            <span class="pill emo">emotion: curious</span>
+          </div>
+          <div class="khmer-out">«សូមចៅជួយទៅរកដាវបុរាណនៅប្រាសាទខាងជើងផង! វាជាក្តីសង្ឃឹមតែមួយគត់របស់ភូមិយើង។»</div>
+        </div>
+        <div class="footnote">real Citta-NPC-Khmer output — TTS speaks the Khmer reply while the quest log updates</div>
+      </div>
+
+      <div class="box">
+        <div class="box-title">Game state decides</div>
+        <div class="box-sub" style="font-style:normal;color:#1e293b;margin-top:4px;">
+          <code>HP=25 → heal_player</code> · <code>HP=100 → none</code> · <code>quest=ready → complete_quest</code>
+        </div>
+        <div class="box-sub">one model plays every NPC in your game — just swap the runtime context</div>
+      </div>
+    </section>
+
+    <!-- PANEL C -->
+    <section class="panel green">
+      <div>
+        <div class="panel-head">
+          <h2>(c) Everywhere, offline</h2>
+          <p>zero cloud API cost — runs locally inside your indie Khmer game</p>
+        </div>
+
+        <div class="box">
+          <div class="box-title">trained model (Qwen2.5-1.5B + MLX LoRA)</div>
+        </div>
+
+        <div class="arrow">↓</div>
+        <div class="box green-fill">
+          <div class="box-title">4-bit quantized &amp; fused HF export</div>
+          <div class="box-sub">fused safetensors 2.9 GB → 4-bit build 839 MB · GGUF / ONNX / MLX ready</div>
+        </div>
+
+        <div class="arrow">↓</div>
+        <div class="plat-grid">
+          <div class="plat-card">
+            <h4>Android / iOS Mobile</h4>
+            <p>offline on-device inference via llama.cpp or ONNX Runtime — pairs with Sota-ASR &amp; Katha-Lite-TTS</p>
+          </div>
+          <div class="plat-card">
+            <h4>Unity / Godot / Flutter</h4>
+            <p>switch-case JSON actions: offer_quest, open_shop, heal_player, attack, flee, follow_player</p>
+          </div>
+          <div class="plat-card">
+            <h4>Apple Silicon (MLX)</h4>
+            <p>native 4-bit Metal inference — fast local testing, dataset iteration, and live tuning</p>
+          </div>
+          <div class="plat-card">
+            <h4>Local Playtest Studio</h4>
+            <p>zero-dep web UI (localhost:8765) · 10 Khmer NPCs + live HP &amp; Quest sliders</p>
+          </div>
+        </div>
+
+        <div class="arrow">↓</div>
+        <div class="box blue-fill">
+          <div class="box-title">Open Source on GitHub &amp; Hugging Face</div>
+          <div class="box-sub">MuyleangIng/Citta-NPC-Khmer · muyleanging/Citta-NPC-Khmer-4bit (Apache-2.0)</div>
+        </div>
+      </div>
+
+      <div class="box dashed">
+        <div class="box-title">Three models, one Khmer game loop</div>
+        <div class="box-sub">
+          Sota-ASR (ears) → Citta-NPC (brain) → Katha-Lite-TTS (mouth)<br/>
+          all open on Hugging Face · built as an open-source reference for indie Khmer games
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="footer">
+    <div class="legend-items">
+      <span class="legend-item"><i class="swatch" style="background:#bfdbfe;border-color:#60a5fa;"></i>Training data</span>
+      <span class="legend-item"><i class="swatch" style="background:#ddd6fe;border-color:#a78bfa;"></i>Model at play time</span>
+      <span class="legend-item"><i class="swatch" style="background:#bbf7d0;border-color:#4ade80;"></i>Export / game engine</span>
+      <span class="legend-item"><i class="swatch" style="background:#ffffff;border-color:#cbd5e1;"></i>Rules / state</span>
+      <span style="font-style:italic;color:#64748b;">Citta (ចិត្ត) = Mind / Heart · On-device Khmer AI NPC architecture</span>
+    </div>
+    <div class="sig">Citta ចិត្ត · Ing Muyleang</div>
+  </div>
+
+</body>
+</html>

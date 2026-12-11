@@ -1,5 +1,7 @@
 # Citta-NPC-Khmer (ចិត្ត)
 
+![Figure 1. How Citta-NPC-Khmer learns, and how it runs inside your Khmer game](assets/citta-npc-khmer-architecture.png)
+
 **On-device Khmer RPG NPC Dialogue & Structured JSON Action LLM** built for indie voice-interactive games (Mobile Android/iOS — Unity, Godot, Flutter, and Apple Silicon MLX).
 
 - **Hugging Face (Fused Safetensors):** [`muyleanging/Citta-NPC-Khmer`](https://huggingface.co/muyleanging/Citta-NPC-Khmer)
