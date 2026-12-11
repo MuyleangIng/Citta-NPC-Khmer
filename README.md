@@ -4,8 +4,9 @@
 
 **On-device Khmer RPG NPC Dialogue & Structured JSON Action LLM** built for indie voice-interactive games (Mobile Android/iOS — Unity, Godot, Flutter, and Apple Silicon MLX).
 
-- **Hugging Face (Fused Safetensors):** [`muyleanging/Citta-NPC-Khmer`](https://huggingface.co/muyleanging/Citta-NPC-Khmer)
-- **Hugging Face (4-bit Quantized, 839 MB):** [`muyleanging/Citta-NPC-Khmer-4bit`](https://huggingface.co/muyleanging/Citta-NPC-Khmer-4bit)
+- **Hugging Face (Fused Safetensors, 2.9 GB):** [`muyleanging/Citta-NPC-Khmer`](https://huggingface.co/muyleanging/Citta-NPC-Khmer)
+- **Hugging Face (Mobile GGUF `Q4_K_M`, 940 MB — Unity / Godot / Flutter / Android / iOS):** [`muyleanging/Citta-NPC-Khmer-GGUF`](https://huggingface.co/muyleanging/Citta-NPC-Khmer-GGUF)
+- **Hugging Face (Apple Silicon MLX 4-bit, 839 MB):** [`muyleanging/Citta-NPC-Khmer-4bit`](https://huggingface.co/muyleanging/Citta-NPC-Khmer-4bit)
 
 ---
 
