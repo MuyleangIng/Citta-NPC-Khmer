@@ -7,6 +7,7 @@ from pathlib import Path
 
 import typer
 from mlx_lm import generate, load
+from mlx_lm.sample_utils import make_sampler
 from rich.console import Console
 from rich.panel import Panel
 
@@ -49,7 +50,14 @@ def main(
             history, tokenize=False, add_generation_prompt=True
         )
         t0 = time.perf_counter()
-        raw = generate(llm, tokenizer, prompt=prompt, max_tokens=180, verbose=False)
+        raw = generate(
+            llm,
+            tokenizer,
+            prompt=prompt,
+            max_tokens=180,
+            sampler=make_sampler(temp=0.0),
+            verbose=False,
+        )
         ms = (time.perf_counter() - t0) * 1000
         history.append({"role": "assistant", "content": raw})
 

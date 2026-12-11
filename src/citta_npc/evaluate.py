@@ -8,6 +8,7 @@ from pathlib import Path
 
 import typer
 from mlx_lm import generate, load
+from mlx_lm.sample_utils import make_sampler
 from rich.console import Console
 from rich.table import Table
 
@@ -57,6 +58,7 @@ def main(
             tokenizer,
             prompt=prompt,
             max_tokens=max_tokens,
+            sampler=make_sampler(temp=0.0),
             verbose=False,
         )
         dt = time.perf_counter() - t0
