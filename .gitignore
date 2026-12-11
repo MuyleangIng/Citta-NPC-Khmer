@@ -1,0 +1,19 @@
+# Python & uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Model weights & adapters (hosted on Hugging Face, not GitHub)
+dist/
+adapters/
+*.safetensors
+*.gguf
+*.onnx
+*.bin
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
