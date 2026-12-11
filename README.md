@@ -89,6 +89,53 @@ uv run python -m citta_npc.web --port 8765
 uv run python -m citta_npc.chat --npc elder
 ```
 
+## Indie Game Engine Integration (Unity / Godot / Flutter)
+
+Download **`citta-npc-khmer-q4_k_m.gguf`** (940 MB) from [`muyleanging/Citta-NPC-Khmer-GGUF`](https://huggingface.co/muyleanging/Citta-NPC-Khmer-GGUF) and load it offline with `llama.cpp` bindings:
+
+- **Unity (Android / iOS / PC):** Use [`LLMUnity`](https://github.com/undreamai/LLMUnity) and parse the returned JSON with `JsonUtility.FromJson<NPCResponse>(rawJson)`.
+- **Godot 4:** Use `godot-llama-cpp` / `NobodyWho` and parse with `JSON.parse_string(raw_json)`.
+- **Flutter (Android / iOS):** Use `llama_cpp_dart` / `fllama` and parse with `jsonDecode(rawJson)`.
+
+### Example Unity C# Dispatcher
+
+```csharp
+[System.Serializable]
+public class NPCResponse {
+    public string reply;
+    public string emotion;
+    public string action;
+    public string target;
+}
+
+void HandleNPCOutput(string rawJson) {
+    var res = JsonUtility.FromJson<NPCResponse>(rawJson);
+    ttsPlayer.SpeakKhmer(res.reply, res.emotion); // Katha-Lite-TTS-Khmer
+    npcAnimator.SetEmotion(res.emotion);          // happy, angry, curious, fearful...
+
+    switch (res.action) {
+        case "offer_quest":    questSystem.Offer(res.target); break;
+        case "complete_quest": questSystem.Complete(res.target); break;
+        case "open_shop":      shopUI.Open(res.target); break;
+        case "heal_player":    player.RestoreHP(100); break;
+        case "give_item":      inventory.Add(res.target); break;
+        case "give_clue":      journal.AddClue(res.target); break;
+        case "attack":         npcAI.EnterCombat(); break;
+        case "flee":           npcAI.FleeTo(res.target); break;
+        case "follow_player":  npcAI.FollowPlayer(); break;
+        case "end_dialogue":   dialogueUI.Close(); break;
+    }
+}
+```
+
 ## License
 
-Apache-2.0
+Copyright 2026 **Ing Muyleang**.
+
+Licensed under the **Apache License, Version 2.0** (the "License"); you may not use this project except in compliance with the License. You may obtain a copy of the License in the [`LICENSE`](./LICENSE) file or at:
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+- **Commercial use:** Allowed (free for indie & commercial games)
+- **Modification & distribution:** Allowed with attribution & license notice
+- **Base model:** Fine-tuned from `Qwen/Qwen2.5-1.5B-Instruct` (Apache-2.0)
